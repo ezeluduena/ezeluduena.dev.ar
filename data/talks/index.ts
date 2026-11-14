@@ -13,6 +13,16 @@ export type Talk = {
 
 const talks: Talk[] = [
   {
+    name: 'Programa SOL3: Desarrollo de software libre de gestión con Odoo Community',
+    description:
+      'Esta edición de la charla estuvo enfocada en los aspectos técnicos: presenta el Programa SOL3 y su propuesta de desarrollo colaborativo de soluciones de gestión basadas en software libre sobre Odoo Community, con casos de uso reales, una introducción práctica al despliegue de Odoo con Docker y una demostración de desarrollo asistido por agentes de IA.',
+    date: '2026-11-07',
+    event: 'AWS Student Community Day Córdoba 2026',
+    event_url: 'https://awstudentcommunitydaycba.com/',
+    slides_url: '/talks/programa_sol3_aws_student_community_day.pdf',
+    language: 'Español'
+  },
+  {
     name: 'SOL3: Software Libre de gestión con Odoo Community para organizaciones',
     description:
       'Esta charla describe el programa SOL3 de la Fundación Mueve. Está dirigida tanto a personas interesadas en incorporar herramientas libres de gestión basadas en Odoo en sus organizaciones, como a desarrolladores/as que quieran involucrarse en el ecosistema de Odoo.',
