@@ -17,6 +17,7 @@
     "prepare": "husky"
   },
   "resolutions": {
+    "cross-spawn": "^7.1.2",
     "minimatch": "^11.0.4",
     "zod": "^4.6.7"
   },
