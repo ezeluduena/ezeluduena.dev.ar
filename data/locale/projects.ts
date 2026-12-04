@@ -29,7 +29,7 @@ const projectsTranslations = {
         name: 'Inflation Adjustment',
         description:
           'Odoo module for assisted creation of inflation adjustment journal entries required in Argentina.',
-        url: 'https://github.com/Mueve-TEC/odoo-argentina/tree/mueve-modules/l10n_ar_inflation_adjustment'
+        url: '/blog/en/inflation-adjustment'
       },
       'payment-sipago': {
         name: 'Payment Sipago',
@@ -89,7 +89,7 @@ const projectsTranslations = {
         name: 'Ajuste por Inflación',
         description:
           'Módulo de Odoo para la creación asistida de asientos contables de ajuste por inflación requeridos en Argentina.',
-        url: 'https://github.com/Mueve-TEC/odoo-argentina/tree/mueve-modules/l10n_ar_inflation_adjustment'
+        url: '/blog/es/inflation-adjustment'
       },
       'payment-sipago': {
         name: 'Payment Sipago',
