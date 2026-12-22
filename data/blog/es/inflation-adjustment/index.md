@@ -1,6 +1,6 @@
 ---
 title: 'Automatización del ajuste por inflación en Odoo'
-date: '2026-10-25'
+date: '2026-08-01'
 description: 'Desarrollamos un módulo de Odoo Community (16 y 19) para generar el asiento de ajuste por inflación que exige la normativa argentina al cierre del ejercicio. Distingue cuentas monetarias de no monetarias, calcula RECPAM y permite revisar la vista previa antes de contabilizar. Cuento las reglas contables detrás y las decisiones de implementación.'
 comment_section_title: 'Automating inflation adjustment in Odoo'
 ---

@@ -1,6 +1,6 @@
 ---
 title: 'Automating inflation adjustment in Odoo'
-date: '2026-10-25'
+date: '2026-08-01'
 description: 'We built an Odoo Community module (16 and 19) that generates the inflation adjustment entry Argentine regulations require at fiscal year end. It separates monetary from non-monetary accounts, computes RECPAM and lets users review a preview before posting. This post covers the accounting concepts behind it and the implementation decisions.'
 comment_section_title: 'Automating inflation adjustment in Odoo'
 ---

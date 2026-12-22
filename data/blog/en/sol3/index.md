@@ -1,6 +1,6 @@
 ---
 title: 'SOL3: turnkey Odoo for solidarity economy organizations'
-date: '2025-11-25'
+date: '2025-12-28'
 description: 'SOL3 Odoo is a Docker image of Odoo 19 Community Edition meant for cooperatives, NGOs and popular economy organizations. The image includes several modules that these organizations commonly use.'
 comment_section_title: 'SOL3 Odoo: a turnkey Odoo image for solidarity economy organizations'
 ---
