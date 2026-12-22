@@ -1,5 +1,5 @@
 ---
-title: 'Odoo Union: a labor union management system used by five organizations'
+title: 'Odoo Union: a labor union management system'
 date: '2026-08-20'
 description: 'Together with Mueve, I built four Odoo modules to manage members, contributions, benefit requests and positions in labor unions. Five organizations use them today. This post covers the problem they solve, the technical decisions I made and how I migrated the code from Odoo 16 to 19.'
 comment_section_title: 'Odoo for labor unions: memberships, contributions, requests and positions'

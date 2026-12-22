@@ -1,5 +1,5 @@
 ---
-title: 'Odoo Union: un sistema de gestión sindical que usan cinco organizaciones'
+title: 'Odoo Union: un sistema de gestión sindical'
 date: '2026-08-20'
 description: 'Desarrollé junto a Mueve cuatro módulos de Odoo para gestionar afiliados, aportes, solicitudes y cargos en sindicatos. Hoy los usan cinco organizaciones. Cuento qué problema resuelven, qué decisiones técnicas tomé y cómo migré el código de Odoo 16 a 19.'
 comment_section_title: 'Odoo for labor unions: memberships, contributions, requests and positions'
