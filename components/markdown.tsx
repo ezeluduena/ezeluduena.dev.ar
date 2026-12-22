@@ -10,7 +10,9 @@ import Paragraph from '~/components/paragraph';
 import Pre from '~/components/pre';
 import Quote from '~/components/quote';
 import Syntax from '~/components/syntax';
+import Video from '~/components/video';
 import { slugify } from '~/utils/url';
+import { getVideoEmbedUrl } from '~/utils/video';
 
 type MarkdownProps = {
   source: string;
@@ -75,7 +77,20 @@ const Markdown: FC<MarkdownProps> = ({ source, transformUrl }) => {
         a: ({ href, children }) => {
           return <Link href={href || '#'}>{children}</Link>;
         },
-        p: ({ children }) => {
+        p: ({ node, children }) => {
+          // A paragraph holding only a `<url>` video link is shown as a player
+          const [child, ...rest] = node?.children ?? [];
+
+          if (rest.length === 0 && child?.type === 'element' && child.tagName === 'a') {
+            const href = String(child.properties.href);
+            const text = child.children[0]?.type === 'text' ? child.children[0].value : undefined;
+            const src = text === href ? getVideoEmbedUrl(href) : undefined;
+
+            if (src) {
+              return <Video src={src} />;
+            }
+          }
+
           return <Paragraph>{children}</Paragraph>;
         },
         strong: ({ children }) => {

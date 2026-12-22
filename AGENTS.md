@@ -196,6 +196,9 @@ Path alias: `~/*` → repo root (e.g. `~/components/layout`, `~/hooks/useLocale`
 3. Add any non-markdown assets (PDFs, images) in the same folder — they're copied to `public/blog/{locale}/<id>/`.
 4. Run `yarn build` to regenerate RSS, sitemap, and copied assets.
 
+To embed a YouTube or Google Drive video, put `<video url>` alone on its own paragraph. Regular
+`[text](url)` links stay as links. Drive files must be shared with "anyone with the link".
+
 ### Project
 
 1. Add to `data/projects/index.ts`: `{ id, categories, technologies, homepageUrl? }`.
