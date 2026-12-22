@@ -24,3 +24,6 @@ lerna-debug.log*
 
 # husky generated hooks
 .husky/_
+
+# local project checkout
+/futbol-ciencia-datos-2026/
