@@ -34,13 +34,19 @@ const projectsTranslations = {
       'payment-sipago': {
         name: 'Payment Sipago',
         description: "Odoo module to integrate Sipago's checkout service for website sales.",
-        url: 'https://github.com/Mueve-TEC/payment_sipago'
+        url: '/blog/en/payment-sipago'
       },
       'poniendo_a_trabajar_a_los_numeros': {
         name: 'Putting the numbers to work',
         description:
           'Correlation analysis between the national budget for employment policies and labor rates in Argentina.',
         url: '/blog/en/poniendo_a_trabajar_a_los_numeros'
+      },
+      'futbol-ciencia-datos-2026': {
+        name: 'Applied Data Science in Football',
+        description:
+          'Mentorship project on football analytics with Wyscout 2017/18 data: SPADL, xG, xT, VAEP, player clustering and a scouting system.',
+        url: '/blog/en/futbol-ciencia-datos-2026'
       },
       'odoo-union': {
         name: 'Odoo Union',
@@ -95,13 +101,19 @@ const projectsTranslations = {
         name: 'Payment Sipago',
         description:
           'Integración de la pasarela de pago de Sipago para ventas online en el sitio web de Odoo.',
-        url: 'https://github.com/Mueve-TEC/payment_sipago'
+        url: '/blog/es/payment-sipago'
       },
       'poniendo_a_trabajar_a_los_numeros': {
         name: 'Poniendo a trabajar a los números',
         description:
           'Análisis de correlación entre el presupuesto en políticas de empleo y las tasas laborales en Argentina.',
         url: '/blog/es/poniendo_a_trabajar_a_los_numeros'
+      },
+      'futbol-ciencia-datos-2026': {
+        name: 'Ciencia de Datos Aplicada al Fútbol',
+        description:
+          'Proyecto de mentoría sobre analítica de fútbol con datos Wyscout 2017/18: SPADL, xG, xT, VAEP, clustering de jugadores y sistema de scouting.',
+        url: '/blog/es/futbol-ciencia-datos-2026'
       },
       'odoo-union': {
         name: 'Odoo Union',

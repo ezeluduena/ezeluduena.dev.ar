@@ -34,6 +34,19 @@ const projects: Project[] = [
     technologies: ['Python', 'R', 'Pandas', 'Matplotlib', 'R eph']
   },
   {
+    id: 'futbol-ciencia-datos-2026',
+    categories: ['data-science'],
+    technologies: [
+      'Python',
+      'Pandas',
+      'Socceraction',
+      'scikit-learn',
+      'XGBoost',
+      'LightGBM',
+      'UMAP'
+    ]
+  },
+  {
     id: 'odoo-union',
     categories: ['odoo'],
     technologies: ['Python', 'XML', 'PostgreSQL']
