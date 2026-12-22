@@ -7,13 +7,13 @@ comment_section_title: 'SOL3 Odoo: a turnkey Odoo image for solidarity economy o
 
 The [**SOL3**](https://mueve.org.ar/sol3) program (Soluciones Solidarias de Software Libre) of [Fundación Mueve](https://mueve.org.ar) consists of developing a [Docker image of Odoo 19 Community](https://github.com/Mueve-TEC/soltec-odoo/tree/19.0) that promotes free management software among social and popular economy organizations.
 
+<https://www.youtube.com/watch?v=HDkh1kCgNbk>
+
 As a software developer at the foundation, my part in this project is mainly the functional analysis and programming of the foundation's own modules included in the image. Among them:
 
 - [**Payment Sipago**](/blog/en/payment-sipago): integration with Banco Credicoop's payment gateway.
 - [**Inflation adjustment**](/blog/en/inflation-adjustment): automation of the inflation adjustment journal entries at fiscal year end.
 - [**Odoo Union**](/blog/en/odoo-union): modules for labor union management.
-
-<https://www.youtube.com/watch?v=HDkh1kCgNbk>
 
 ## The problem
 
@@ -65,6 +65,81 @@ I wrote most of the code of [Odoo Union](/blog/en/odoo-union), and I built [Paym
 - **Selective updates.** Our own modules can be updated with a script, without moving third-party ones.
 
 ## How to try it
+
+### Using the published image
+
+The quickest way is to start from the [published image](https://hub.docker.com/r/muevetec/soltec-odoo), without cloning the repository. It takes four files in the same folder.
+
+`Dockerfile`:
+
+```dockerfile
+FROM muevetec/soltec-odoo:19.0.12-dev
+
+COPY odoo.conf /etc/odoo/odoo.conf
+
+# Your own modules can be added here:
+# COPY --chown=odoo:odoo ./my-modules /mnt/extra-addons/
+```
+
+This file sets the database manager password, which you should always change:
+
+```ini
+[options]
+addons_path = /mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons
+data_dir = /var/lib/odoo
+admin_passwd = change-to-a-strong-password
+```
+
+`docker-compose.yml`:
+
+```yaml
+services:
+  web:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - '8069:8069'
+    environment:
+      - HOST=db
+      - USER=odoo
+      - PASSWORD_FILE=/run/secrets/postgresql_password
+    volumes:
+      - odoo-data:/var/lib/odoo
+    secrets:
+      - postgresql_password
+
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgresql_password
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      - db-data:/var/lib/postgresql/data/pgdata
+    secrets:
+      - postgresql_password
+
+volumes:
+  odoo-data:
+  db-data:
+
+secrets:
+  postgresql_password:
+    file: ./odoo_pg_pass
+```
+
+Finally, an `odoo_pg_pass` file with the PostgreSQL password, and start everything:
+
+```bash
+echo 'change-to-a-strong-password' > odoo_pg_pass
+docker compose up -d --build
+```
+
+Odoo is then available at `http://localhost:8069`.
+
+### Building it from source
 
 ```bash
 git clone --recursive -b 19.0 https://github.com/Mueve-TEC/soltec-odoo.git
