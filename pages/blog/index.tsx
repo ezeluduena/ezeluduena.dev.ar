@@ -37,7 +37,7 @@ const BlogPage: NextPage<BlogPageProps> = ({ enPosts, esPosts }) => {
   const posts = locale === 'en' ? enPosts : esPosts;
   const rssUrl = `/blog/${locale}/rss.xml`;
 
-  const postsByYear = groupBy(posts, (post) => new Date(post.date).getFullYear()).sort(
+  const postsByYear = groupBy(posts, (post) => new Date(post.date).getUTCFullYear()).sort(
     (a, b) => b.key - a.key
   );
 
@@ -80,11 +80,13 @@ const BlogPage: NextPage<BlogPageProps> = ({ enPosts, esPosts }) => {
                         <div>
                           {locale === 'es'
                             ? new Date(post.date).toLocaleDateString('es-ES', {
+                                timeZone: 'UTC',
                                 year: 'numeric',
                                 month: 'long',
                                 day: 'numeric'
                               })
                             : new Date(post.date).toLocaleDateString('en-US', {
+                                timeZone: 'UTC',
                                 year: 'numeric',
                                 month: 'long',
                                 day: 'numeric'

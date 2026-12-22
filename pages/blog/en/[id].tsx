@@ -116,6 +116,7 @@ const BlogPostPage: NextPage<BlogPostPageProps> = ({ post }) => {
               <FiCalendar strokeWidth={1} />
               <div>
                 {new Date(post.date).toLocaleDateString('en-US', {
+                  timeZone: 'UTC',
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric'

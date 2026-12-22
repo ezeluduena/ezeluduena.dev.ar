@@ -32,7 +32,7 @@ const TalksPage: NextPage<TalksPageProps> = ({ talks }) => {
   const t: { [key: string]: string } = talksTranslations[locale];
 
   const talksByYear = groupBy(talks, (talk) =>
-    talk.date ? new Date(talk.date).getFullYear() : new Date().getFullYear()
+    talk.date ? new Date(talk.date).getUTCFullYear() : new Date().getFullYear()
   ).sort((a, b) => b.key - a.key);
 
   return (
@@ -83,11 +83,13 @@ const TalksPage: NextPage<TalksPageProps> = ({ talks }) => {
                           <div>
                             {locale === 'es'
                               ? new Date(talk.date).toLocaleDateString('es-ES', {
+                                  timeZone: 'UTC',
                                   year: 'numeric',
                                   month: 'long',
                                   day: 'numeric'
                                 })
                               : new Date(talk.date).toLocaleDateString('en-US', {
+                                  timeZone: 'UTC',
                                   year: 'numeric',
                                   month: 'long',
                                   day: 'numeric'
