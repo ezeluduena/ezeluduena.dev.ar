@@ -39,7 +39,7 @@ Con los módulos de Odoo, una organización puede ir sumando lo que necesita:
 
 ### Facturación electrónica con ARCA
 
-La [localización argentina](https://github.com/Mueve-TEC/odoo-argentina/tree/19.0) de la imagen parte de los desarrollos de [Ingeniería ADHOC](https://github.com/ingadhoc). Sobre los módulos de facturación electrónica y punto de venta hice correcciones y mejoras:
+La [localización argentina](https://github.com/Mueve-TEC/odoo-argentina/tree/19.0) de la imagen parte de los desarrollos de [Ing ADHOC](https://github.com/ingadhoc). Sobre los módulos de facturación electrónica y punto de venta hice correcciones y mejoras:
 
 - **Comprobantes rechazados por ARCA.** Corregí errores en el pedido de autorización: fechas de los servicios, comprobantes con varias alícuotas de IVA y ventas del punto de venta que se enviaban con importes en cero.
 - **Condición de IVA del receptor.** Se valida y se envía como exige la RG 5616, con un mensaje claro cuando falta.

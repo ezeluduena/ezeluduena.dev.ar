@@ -39,7 +39,7 @@ With Odoo modules, an organization can add what it needs over time:
 
 ### Electronic invoicing with ARCA
 
-The image's [Argentine localization](https://github.com/Mueve-TEC/odoo-argentina/tree/19.0) builds on the work of [Ingeniería ADHOC](https://github.com/ingadhoc). I fixed and improved its electronic invoicing and point of sale modules:
+The image's [Argentine localization](https://github.com/Mueve-TEC/odoo-argentina/tree/19.0) builds on the work of [Ing ADHOC](https://github.com/ingadhoc). I fixed and improved its electronic invoicing and point of sale modules:
 
 - **Invoices rejected by ARCA.** I fixed errors in the authorization request: service dates, invoices with several VAT rates and point of sale orders that were sent with zero amounts.
 - **Recipient's VAT status.** It is validated and sent as regulation RG 5616 requires, with a clear message when it is missing.
