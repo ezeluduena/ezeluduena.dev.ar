@@ -7,8 +7,6 @@ comment_section_title: 'Odoo for labor unions: memberships, contributions, reque
 
 [**Odoo Union**](https://github.com/Mueve-TEC/odoo-union/tree/19.0) es un conjunto de cuatro módulos de Odoo para la gestión de sindicatos, desarrollado por la [Fundación Mueve](https://mueve.org.ar). Hoy lo usan **cinco organizaciones**. Trabajé en el modelado del dominio, las funcionalidades, los permisos, las pruebas y la migración entre versiones de Odoo.
 
-**Stack:** Python, Odoo, PostgreSQL y XML.
-
 <https://www.youtube.com/watch?v=RV57xAbox_w>
 
 ## El problema
