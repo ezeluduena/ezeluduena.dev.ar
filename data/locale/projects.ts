@@ -17,13 +17,13 @@ const projectsTranslations = {
         name: 'SOL3 Odoo',
         description:
           'Turnkey Odoo image designed for NGOs, worker cooperatives, and other organizations in the solidarity economy.',
-        url: 'https://github.com/Mueve-TEC/soltec-odoo'
+        url: '/blog/en/sol3'
       },
       'odoo-argentina': {
         name: 'Odoo Argentina',
         description:
           'Argentine localization for Odoo 19 Community Edition. Integration of ARCA Web Services for electronic invoicing and information updates.',
-        url: 'https://github.com/Mueve-TEC/odoo-argentina'
+        url: '/blog/en/odoo-argentina'
       },
       'inflation-adjustment': {
         name: 'Inflation Adjustment',
@@ -45,7 +45,7 @@ const projectsTranslations = {
       'odoo-union': {
         name: 'Odoo Union',
         description: 'An Odoo module pack for work unions management.',
-        url: 'https://github.com/Mueve-TEC/odoo-union'
+        url: '/blog/en/odoo-union'
       },
       'ezeluduena-dev-ar': {
         name: 'ezeluduena.dev.ar',
@@ -77,13 +77,13 @@ const projectsTranslations = {
         name: 'SOL3 Odoo',
         description:
           'Imágen de Odoo "Llave en mano" pensada para ONGs, cooperativas de trabajo y organizaciones de la economía solidaria.',
-        url: 'https://github.com/Mueve-TEC/soltec-odoo'
+        url: '/blog/es/sol3'
       },
       'odoo-argentina': {
         name: 'Odoo Argentina',
         description:
           'Localización Argentina para Odoo 19 Community Edition. Integración de Web Services de ARCA para facturación electrónica y actualización de información.',
-        url: 'https://github.com/Mueve-TEC/odoo-argentina'
+        url: '/blog/es/odoo-argentina'
       },
       'inflation-adjustment': {
         name: 'Ajuste por Inflación',
@@ -106,7 +106,7 @@ const projectsTranslations = {
       'odoo-union': {
         name: 'Odoo Union',
         description: 'Un paquete de módulos de Odoo para la gestión de sindicatos laborales.',
-        url: 'https://github.com/Mueve-TEC/odoo-union'
+        url: '/blog/es/odoo-union'
       },
       'ezeluduena-dev-ar': {
         name: 'ezeluduena.dev.ar',
