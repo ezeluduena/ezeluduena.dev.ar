@@ -33,7 +33,7 @@ const homeTranslations = {
     projects2: 'projects',
     projects3: 'or read my ',
     blog: 'blog',
-    projects4: ', where I write about what I am learning.'
+    projects4: ', where I write about what I am learning and building.'
   },
   es: {
     greeting: 'Buenas! 👋',
@@ -69,7 +69,7 @@ const homeTranslations = {
     projects2: 'proyectos',
     projects3: 'o leer mi ',
     blog: 'blog',
-    projects4: ', donde escribo sobre lo que voy aprendiendo.'
+    projects4: ', donde escribo sobre lo que voy aprendiendo y haciendo.'
   }
 };
 
