@@ -1,44 +1,75 @@
 const homeTranslations = {
   en: {
     greeting: 'Hello! 👋',
+    role: 'Software developer · Odoo and applied AI',
     introduction:
-      'My name is Ezequiel, I am from Córdoba, Argentina and I work as a software developer. For the past two years I have been mainly working on full stack development of modules for Odoo, a free software ERP, adapting features to the needs of different projects and organizations.',
+      'My name is Ezequiel and I am from Córdoba, Argentina. For the past two years I have been building Odoo modules: domain modeling, integrations with external services, data migrations and automated tests.',
+    highlightsTitle: 'Selected work',
+    highlights: [
+      {
+        href: '/blog/en/odoo-union',
+        name: 'Odoo Union',
+        text: 'labor union management, used by five organizations.'
+      },
+      {
+        href: '/blog/en/odoo-argentina',
+        name: 'Odoo Argentina',
+        text: 'electronic invoicing with the tax agency (ARCA) and migration from Odoo 16 to 19.'
+      },
+      {
+        href: '/blog/en/sol3',
+        name: 'SOL3',
+        text: 'a Docker image of Odoo for solidarity economy organizations.'
+      }
+    ],
     study1: 'I am an advanced student of ',
     study2: 'Computer Science ',
     study3:
-      'at the National University of Córdoba. I am developing my final project on automating supplier invoice loading in Odoo using small language models, classification and OCR. I am also taking the ',
-    study4: 'University Diploma in Data Science, Machine Learning and their Applications',
-    study5: ' at FAMAF.',
-    interest1:
-      'I am especially interested in the intersection of software development, artificial intelligence and data science.',
-    interest2:
-      'As part of the diploma, I am developing a mentoring project on football data: I build supervised and unsupervised models from match events to generate performance metrics and use clustering to support scouting.',
-    projects1: 'On this page, you will find the different ',
+      'at the National University of Córdoba, and I completed the FAMAF university diploma in ',
+    study4: 'Data Science, Machine Learning and their Applications',
+    study5:
+      '. In my final degree project I automate supplier invoice loading in Odoo using small language models, classification and OCR.',
+    projects1: 'You can see all my ',
     projects2: 'projects',
-    projects3: 'I have been working on. You can also read my ',
+    projects3: 'or read my ',
     blog: 'blog',
-    projects4: ', where I write to record and share what I am learning.'
+    projects4: ', where I write about what I am learning.'
   },
   es: {
     greeting: 'Buenas! 👋',
+    role: 'Desarrollador de software · Odoo e IA aplicada',
     introduction:
-      'Me llamo Ezequiel, soy de Córdoba, Argentina y trabajo como desarrollador de software. Hace dos años que me dedico principalmente al desarrollo full stack de módulos para Odoo, un ERP de software libre, adaptando funcionalidades a las necesidades de distintos proyectos y organizaciones.',
+      'Me llamo Ezequiel y soy de Córdoba, Argentina. Hace dos años que desarrollo módulos para Odoo: modelado del dominio, integraciones con servicios externos, migraciones de datos y pruebas automatizadas.',
+    highlightsTitle: 'Trabajos destacados',
+    highlights: [
+      {
+        href: '/blog/es/odoo-union',
+        name: 'Odoo Union',
+        text: 'gestión de sindicatos, usado por cinco organizaciones.'
+      },
+      {
+        href: '/blog/es/odoo-argentina',
+        name: 'Odoo Argentina',
+        text: 'facturación electrónica con ARCA y migración de Odoo 16 a 19.'
+      },
+      {
+        href: '/blog/es/sol3',
+        name: 'SOL3',
+        text: 'una imagen Docker de Odoo para organizaciones de la economía solidaria.'
+      }
+    ],
     study1: 'Soy estudiante avanzado de ',
     study2: 'Ciencias de la Computación ',
     study3:
-      'en la Universidad Nacional de Córdoba. Estoy desarrollando mi trabajo final sobre la automatización de la carga de facturas de proveedores en Odoo mediante modelos de lenguaje pequeños, clasificación y OCR. Además, curso la ',
-    study4:
-      'Diplomatura Universitaria en Ciencia de Datos, Aprendizaje Automático y sus Aplicaciones',
-    study5: ' de la FAMAF.',
-    interest1:
-      'Me interesa especialmente la intersección entre el desarrollo de software, la inteligencia artificial y la ciencia de datos.',
-    interest2:
-      'En la diplomatura desarrollo un proyecto de mentoría sobre datos de fútbol: construyo modelos supervisados y no supervisados a partir de eventos de partidos para generar métricas de rendimiento y usar clustering como apoyo al scouting.',
-    projects1: 'En esta página vas a encontrar los distintos ',
+      'en la Universidad Nacional de Córdoba y terminé la diplomatura universitaria de la FAMAF en ',
+    study4: 'Ciencia de Datos, Aprendizaje Automático y sus Aplicaciones',
+    study5:
+      '. En mi trabajo final de carrera automatizo la carga de facturas de proveedores en Odoo con modelos de lenguaje pequeños, clasificación y OCR.',
+    projects1: 'Podés ver todos mis ',
     projects2: 'proyectos',
-    projects3: 'en los que estuve trabajando. También podés leer mi ',
+    projects3: 'o leer mi ',
     blog: 'blog',
-    projects4: ', donde escribo para registrar y compartir lo que voy aprendiendo.'
+    projects4: ', donde escribo sobre lo que voy aprendiendo.'
   }
 };
 
