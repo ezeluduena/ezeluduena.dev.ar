@@ -1,6 +1,7 @@
 import c from 'classnames';
 import { FC } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import Code from '~/components/code';
 import Heading from '~/components/heading';
 import Image from '~/components/image';
@@ -22,6 +23,7 @@ type MarkdownProps = {
 const Markdown: FC<MarkdownProps> = ({ source, transformUrl }) => {
   return (
     <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
       urlTransform={transformUrl}
       components={{
         h1: ({ node, children }) => {
@@ -110,7 +112,11 @@ const Markdown: FC<MarkdownProps> = ({ source, transformUrl }) => {
           );
         },
         img: ({ src, alt }) => {
-          return <Image src={typeof src === 'string' ? src : ''} alt={alt || ''} />;
+          return (
+            <span className={c('block', '[&>img]:w-full', '[&:not(:last-child)]:mb-4')}>
+              <Image src={typeof src === 'string' ? src : ''} alt={alt || ''} />
+            </span>
+          );
         },
         blockquote: ({ children }) => {
           return <Quote>{children}</Quote>;
@@ -152,6 +158,7 @@ const Markdown: FC<MarkdownProps> = ({ source, transformUrl }) => {
               <table
                 className={c(
                   'w-full',
+                  'text-sm',
                   'border-collapse',
                   'border',
                   'border-neutral-200',
@@ -173,11 +180,12 @@ const Markdown: FC<MarkdownProps> = ({ source, transformUrl }) => {
             </tr>
           );
         },
-        th: ({ children }) => {
+        th: ({ style, children }) => {
           return (
             <th
+              style={style}
               className={c(
-                'px-3',
+                'px-2',
                 'py-2',
                 'text-left',
                 'font-semibold',
@@ -190,11 +198,12 @@ const Markdown: FC<MarkdownProps> = ({ source, transformUrl }) => {
             </th>
           );
         },
-        td: ({ children }) => {
+        td: ({ style, children }) => {
           return (
             <td
+              style={style}
               className={c(
-                'px-3',
+                'px-2',
                 'py-2',
                 'border',
                 'border-neutral-200',

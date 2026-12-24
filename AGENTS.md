@@ -98,11 +98,11 @@ Path alias: `~/*` → repo root (e.g. `~/components/layout`, `~/hooks/useLocale`
 
 ### Projects (`data/projects/index.ts` + `pages/projects/index.tsx`)
 
-- **Data model:** `Project = { id, categories: ProjectCategory[], technologies: string[], homepageUrl? }`.
+- **Data model:** `Project = { id, categories: ProjectCategory[], technologies: string[], startYear, endYear, status, repoUrl?, featured?, partOf?, homepageUrl? }`; card image in `public/projects/<id>.svg` unless `image` is set.
 - **Categories:** `'odoo' | 'data-science' | 'backend' | 'web'`.
 - **Nested i18n:** `data/locale/projects.ts` → `{ en: { title, description, categories: {...}, projects: { '<id>': { name, description, url } } }, es: {...} }`.
-- **Filter tabs:** client-side `useState`, tabs from locale categories, active tab styled cyan.
-- **Cards:** name, description, tech chips, optional homepage link.
+- **Filters:** category, technology and sort order live in the URL (`?cat=&tech=&sort=`); tabs show counts.
+- **Cards:** image, years and status, name, role/result (`highlight`), description, clickable tech chips, read/code/homepage links. `featured` projects are grouped first.
 
 ### Talks (`data/talks/index.ts` + `pages/talks/index.tsx`)
 
@@ -192,7 +192,8 @@ Path alias: `~/*` → repo root (e.g. `~/components/layout`, `~/hooks/useLocale`
 ### Blog post
 
 1. Create `data/blog/{en,es}/<id>/index.md` with frontmatter `{ title, date, description, comment_section_title }`.
-2. Place `cover.png` in the same folder.
+2. Place `cover.png` in the same folder. An optional `share.png` (1200×630) is used only for link
+   previews and is not shown in the post.
 3. Add any non-markdown assets (PDFs, images) in the same folder — they're copied to `public/blog/{locale}/<id>/`.
 4. Run `yarn build` to regenerate RSS, sitemap, and copied assets.
 
@@ -201,8 +202,8 @@ To embed a YouTube or Google Drive video, put `<video url>` alone on its own par
 
 ### Project
 
-1. Add to `data/projects/index.ts`: `{ id, categories, technologies, homepageUrl? }`.
-2. Add `data/locale/projects.ts` → `projects[id] = { name, description, url }` under both `en` and `es`.
+1. Add to `data/projects/index.ts` (see the `Project` type) and add `public/projects/<id>.svg` (400×180).
+2. Add `data/locale/projects.ts` → `projects[id] = { name, description, highlight, url? }` under both `en` and `es`.
 3. Add new categories to `ProjectCategory` type and `t.categories` in both locales.
 
 ### Talk

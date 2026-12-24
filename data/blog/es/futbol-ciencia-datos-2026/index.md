@@ -1,124 +1,274 @@
 ---
 title: 'Ciencia de Datos Aplicada al Fútbol: mentoría de la DiploDatos 2026'
 date: '2026-12-22'
-description: 'Como proyecto de mentoría de la Diplomatura en Ciencia de Datos de FaMAF-UNC, junto a Farid Álvarez, Germán González y Marco Spalletti construimos un pipeline completo de analítica de fútbol sobre datos de Wyscout 2017/18: SPADL, xG, xT, VAEP, clustering de perfiles y un sistema de scouting. Cuento qué hicimos, qué encontramos y qué aprendimos.'
+description: 'Como proyecto de mentoría de la Diplomatura en Ciencia de Datos de FAMAF-UNC, junto a Farid Álvarez, Germán González y Marco Spalletti construimos un pipeline completo de analítica de fútbol sobre datos de Wyscout 2017/18: SPADL, xG, xT, VAEP, clustering de perfiles y un sistema de scouting. Cuento qué hicimos, qué encontramos y qué aprendimos.'
 comment_section_title: 'Applied Data Science in Football: a DiploDatos 2026 mentorship project'
 ---
 
-## La mentoría
+<https://drive.google.com/file/d/1OmD3yhpV34kkVz9Opc_E4hw3d2ZkuoAZ/view>
 
-Durante 2026 cursé la [Diplomatura en Ciencia de Datos, Aprendizaje Automático y sus Aplicaciones](https://diplodatos.famaf.unc.edu.ar/) (DiploDatos) de la Facultad de Matemática, Astronomía, Física y Computación (FaMAF) de la UNC. La última etapa de la diplomatura es una **mentoría**: un proyecto real, en grupo reducido, con acompañamiento de un mentor o mentora.
+## El proyecto
 
-Nuestra mentoría, **Ciencia de Datos Aplicada al Fútbol**, estuvo a cargo de Guillermo F. Alonso, y la hice junto a Farid Álvarez, Germán González y Marco Spalletti. La pregunta que nos guió fue: **¿cómo medir el rendimiento de jugadores y equipos con datos de eventos, más allá de goles y asistencias?**
+Con Farid Álvarez, Germán González y Marco Spalletti hicimos la mentoría **Ciencia de Datos Aplicada al Fútbol**, con Guillermo Alonso como mentor. Fue la etapa final de la [Diplomatura en Ciencia de Datos, Aprendizaje Automático y sus Aplicaciones](https://diplodatos.famaf.unc.edu.ar/) (DiploDatos) de FAMAF-UNC, en 2026.
 
-El trabajo quedó en un [repositorio público](https://github.com/guillealonso/futbol-ciencia-datos-2026) con tres notebooks y lo presentamos en las Jornadas de Mentorías de la cohorte 2026.
+Nos propusimos tres objetivos:
+
+1. Visualizar las dinámicas de juego.
+2. Medir el impacto individual de las acciones de un partido.
+3. Identificar perfiles y roles de juego entre los jugadores.
 
 ## El dataset
 
-Usamos los datos abiertos de **Wyscout** de la temporada 2017/18 (licencia CC BY 4.0), que cubren tres ligas: **Premier League, La Liga y Serie A**. En total:
+Usamos los datos abiertos de **Wyscout** (licencia CC BY 4.0) de la temporada 2017/18 de la Premier League, La Liga y la Serie A: **1.919.181 eventos** en **1.140 partidos**, con 60 equipos y más de 1.500 jugadores. Cada evento tiene coordenadas de inicio y fin, tipo y subtipo, jugador, equipo, minuto, período y etiquetas de resultado.
 
-- **1.919.181 eventos** de juego.
-- **1.140 partidos**.
-- **1.582 jugadores**.
+![Gráfico de barras con la cantidad de eventos por tipo: pases 984.696 (51,3 %), duelos 516.519 (26,9 %) y, muy por debajo, el resto.](event-types.webp)
 
-Cada evento incluye tipo y subtipo, jugador, equipo, minuto, período, etiquetas de resultado y coordenadas de inicio y fin de la acción. Los eventos venían en JSON y los convertimos a Parquet para trabajar con lecturas más rápidas y menor uso de memoria.
+*Los pases y los duelos suman más de tres cuartos de todos los eventos; los remates son apenas el 1,3 %.*
 
-## SPADL y curación de datos
+## Mirar el partido sin el ruido
 
-Para poder comparar acciones de distintos partidos necesitábamos una representación común. Usamos **SPADL** (Soccer Player Action Description Language), el estándar propuesto por Decroos et al. (2019), que traduce cada evento de Wyscout a una acción con tipo, resultado, parte del cuerpo y coordenadas.
+Lo primero que permite la ciencia de datos es visualizar los partidos sin el ruido propio del juego, completos o faceta por faceta.
 
-La curación fue una parte central del trabajo y quedó documentada decisión por decisión en el repositorio:
+### Red de pases
 
-- De **1.919.181 eventos** se eliminó un único registro con una coordenada inválida (`x = -1`), que además era una acción sin relevancia táctica.
-- Sobre las acciones convertidas a SPADL se detectaron y eliminaron **86 duplicados** (0,006%).
-- El dataset final quedó en **1.454.478 acciones**.
+Muestra cómo circula la pelota: cada nodo es un jugador, ubicado en su posición promedio, y cada línea representa la densidad de pases entre dos compañeros. Deja ver la disposición táctica, cuánto y cómo se asocia un equipo y qué tan adelantadas tiene sus líneas.
 
-### Un bug silencioso que valió la pena encontrar
+![Redes de pases del Real Madrid y del Barcelona en el partido que Barcelona ganó 3 a 0, una debajo de la otra.](pass-network.webp)
 
-En una revisión del pipeline detectamos que el **90,27% de las acciones** se estaba quedando sin coordenada de destino (`end_x` / `end_y`): apenas el 0,6% de los pases y ningún duelo o regate tenían punto final. En los datos crudos de Wyscout la cobertura era del 100%.
+*Real Madrid (arriba) y Barcelona (abajo) en un mismo partido, con victoria 3 a 0 del Barcelona. El color más oscuro indica más pases realizados.*
 
-La causa no estaba en la lógica de conversión sino en una colisión de nombres: el EDA había creado columnas `end_x` / `end_y` en el dataframe general, y cuando el conversor intentó agregar las suyas, pandas las renombró con sufijos (`end_x_x`, `end_x_y`, …) sin emitir ningún warning. Al corregir la colisión de nombres se recuperaron las coordenadas de destino de pases, regates y duelos.
+### Mapas de calor
 
-### Sesgo posicional
+Muestran dónde ocurre un tipo de acción. En los pases de toda la temporada, el Barcelona tiene una distribución más uniforme y más volumen, algo esperable por su estilo de juego.
 
-También verificamos que la cantidad de acciones por partido varía según la posición: los delanteros registran bastantes menos acciones por 90 minutos (mediana 38,0) que mediocampistas (58,3) y defensores (59,5). Por eso, además de normalizar por minutos jugados, normalizamos las métricas **por posición** (z-score y percentil dentro del puesto) antes de comparar jugadores.
+![Mapas de calor de los pases del Barcelona y del Real Madrid durante la temporada 2017/18.](pass-heatmaps.webp)
 
-## Visualizar el juego
+*Pases de la temporada: Barcelona (arriba) y Real Madrid (abajo). Cuanto más claro, más pases desde esa zona.*
 
-Antes de modelar, usamos los datos para mirar los partidos sin el ruido propio del juego:
+Con las recuperaciones se puede analizar la presión. Los dos equipos recuperan una cantidad parecida de pelotas, pero el Barcelona presiona más alto, en campo rival, y el Madrid concentra, en comparación, más recuperaciones en campo propio, de carácter defensivo.
 
-- **Redes de pases:** quién se asocia con quién y en qué posición promedio juega cada uno.
-- **Mapas de calor:** por ejemplo, Barcelona y Real Madrid recuperaban una cantidad similar de pelotas, pero el Barcelona lo hacía con presión en campo rival y el Madrid más en campo propio.
-- **Mapas de tiros:** desde dónde remata cada equipo y cuáles terminan en gol.
+![Mapas de calor de las recuperaciones: Barcelona, 3.305 en total y 56 % en campo rival; Real Madrid, 3.359 y 52,8 %.](recoveries.webp)
 
-## xG, xT y VAEP: ¿cuánto vale una acción?
+*Recuperaciones: Barcelona (arriba) 56,0 % en campo rival; Real Madrid (abajo) 52,8 %. Ambos atacan hacia la derecha.*
 
-### Expected Goals (xG)
+### Mapa de tiros
 
-Construimos un modelo base de xG con regresión logística a partir de la geometría del remate (distancia, ángulo, parte del cuerpo, si nace de pelota parada). Cada tiro recibe un valor entre 0 y 1: su probabilidad de terminar en gol.
+Ubica cada remate en la cancha y marca si terminó en gol. El Barcelona remata menos, pero convierte una proporción mayor: más volumen de tiros no implica necesariamente más goles.
 
-Sumar esos valores a lo largo de la temporada dice bastante sobre la definición de un equipo. Por ejemplo, en La Liga 2017/18 el Barcelona generó oportunidades por 77,7 goles esperados y convirtió 87, mientras que el Real Madrid generó 80,4 y convirtió 81: volumen de ocasiones parecido, eficacia de conversión muy distinta.
+![Mapas de tiros: Barcelona, 502 tiros y 87 goles (17,3 %); Real Madrid, 631 tiros y 81 goles (12,8 %).](shot-map.webp)
 
-### Expected Threat (xT)
+*Barcelona (arriba) y Real Madrid (abajo). Las estrellas son goles. No incluye penales ni tiros libres.*
 
-xT valora el movimiento del balón: divide la cancha en una grilla y le asigna a cada zona un valor según cuán peligroso es tener la pelota ahí. Un pase vale lo que sube la amenaza, y un pase hacia atrás puede restar.
+## ¿Cuánto vale una acción?
 
-Probamos dos resoluciones de grilla, 16×12 y 32×24, y la más fina no mejoró las métricas (AUC 0,6853 contra 0,6858 de la de 16×12): **nos quedamos con la más simple**. También encontramos una limitación clara: entre los 15 jugadores con más xT aparecían **5 arqueros**, porque al salir jugando desde el área cualquier pase aumenta la amenaza. xT mira dónde está la pelota, pero no el contexto.
+Visualizar permite descubrir patrones, pero queríamos ir más allá: cuantificar el valor de cada acción. Para eso usamos modelos de aprendizaje automático.
 
-### VAEP
+### xG: cuánto vale un remate
 
-Para incorporar contexto usamos **VAEP** (Valuing Actions by Estimating Probabilities), que entrena dos clasificadores para estimar la probabilidad de que un equipo anote y la de que reciba un gol en las próximas 10 acciones, mirando la acción actual y las tres anteriores. El valor de una acción es cuánto sube la primera probabilidad menos cuánto sube la segunda.
+El **xG** (*Expected Goals*, goles esperados) le asigna a cada tiro un valor entre 0 y 1: su probabilidad de terminar en gol. Nuestro modelo es una regresión logística que no juzga el resultado ni la intención, solo la situación del remate: la distancia, el ángulo entre los postes, si es de cabeza o con el pie y si nace de un tiro libre.
 
-Comparamos **XGBoost** y **LightGBM**:
+![Cancha con tres remates y el cono que forma cada uno con los postes: 0,51 desde el centro del área, 0,15 desde un ángulo abierto y 0,04 desde media distancia.](xg-cones.webp)
 
-Los resultados de cada uno:
+*Cuanto más cerca y centrado el disparo, más ancho el cono y más alta la probabilidad de gol.*
 
-- **XGBoost:** 97,1 s, AUC 0,77441 (anotar) y 0,74297 (recibir), Brier 0,01290 y 0,00472.
-- **LightGBM:** 54,6 s, AUC 0,77565 (anotar) y 0,74133 (recibir), Brier 0,01289 y 0,00475.
+**Cómo está implementado.** Calculamos la geometría de cada remate (la distancia al centro del arco y, con el teorema del coseno, el ángulo entre los postes) y entrenamos una regresión logística de scikit-learn:
 
-El rendimiento predictivo fue prácticamente el mismo y el ranking de jugadores correlacionó 0,9849 (Spearman) entre ambos modelos, así que elegimos **LightGBM** porque es un 44% más rápido.
+```python
+# distancias a cada poste (a, b) y ancho del arco (c), en metros
+cos_angle = (a**2 + b**2 - c**2) / (2 * a * b)
+df['angle_goal'] = np.degrees(np.arccos(cos_angle.clip(-1, 1)))
 
-Además, la correlación entre VAEP y xT por jugador fue de apenas **0,41**: miden cosas distintas (VAEP incluye valor defensivo, xT solo valora el movimiento del balón). Por eso usamos las dos métricas juntas en el sistema de scouting.
+features = ['dist_goal', 'angle_goal', 'is_head', 'is_direct_fk']
+X = StandardScaler().fit_transform(df[features])
+model_xg = LogisticRegression(max_iter=1000, C=0.5)
 
-## Perfiles de juego y scouting
+# validación cruzada y ajuste final
+auc = cross_val_score(model_xg, X, df['is_goal'], cv=5, scoring='roc_auc')
+model_xg.fit(X, df['is_goal'])
+df['xG'] = model_xg.predict_proba(X)[:, 1]
+```
 
-Para agrupar jugadores por estilo usamos **K-Means** sobre las proporciones de cada tipo de acción de SPADL (estandarizadas), eligiendo el número de clusters con el método del codo, la inercia y el coeficiente de silhouette. Quedaron bien separados cuatro arquetipos, como arqueros, mediocampistas creativos, delanteros de área y defensores aguerridos, y los visualizamos en dos dimensiones con **UMAP**.
+Sumado a lo largo de una temporada, el xG habla de la definición de un equipo. Barcelona y Real Madrid generaron ocasiones de valor parecido (77,7 y 80,4 goles esperados), pero el Barcelona convirtió **93 goles** y el Madrid **83**, sin contar penales. El Barcelona convirtió muchos más de los que el modelo estimaba.
 
-Comparando los 1.200 jugadores con liga conocida, la composición de clusters resultó casi idéntica en las tres ligas (por ejemplo, el cluster más grande agrupa al 52,3% de los jugadores en Inglaterra, 54,3% en Italia y 50,6% en España). Es decir, los **arquetipos de juego se repiten entre ligas**.
+![Evolución fecha a fecha del xG acumulado y de los goles de Barcelona y Real Madrid.](xg-cumulative.webp)
 
-Con eso armamos un sistema de **scouting por similitud coseno** entre vectores de estilo, considerando solo jugadores con al menos 10 partidos y comparando dentro de la misma posición. El caso de estudio fue el reemplazo de **Andrés Iniesta** en el Barcelona:
+*La línea llena es el xG acumulado y la punteada, los goles (sin penales). En el Barcelona (arriba) la brecha crece; en el Madrid (abajo) las dos curvas terminan casi juntas.*
 
-- El jugador más parecido por estilo fue **Mateo Kovačić** (similitud 0,94), pero su VAEP por partido era 0,117 contra 0,227 de Iniesta.
-- Entre los similares con mejor rendimiento aparecieron **Luka Modrić** (0,92 de similitud, VAEP 0,247), **Allan** (0,92, VAEP 0,233) y **Dani Ceballos** (0,89, VAEP 0,246, con 22 años).
-- Como referencia, Coutinho y Arthur le costaron al Barcelona unos 200 millones de euros; los dos prospectos que propusimos, Allan y Ceballos, sumaban un valor de mercado de 42,5 millones. Modrić quedaba como referencia: tenía 33 años y jugaba en el Real Madrid.
+### xT: cuánto vale mover la pelota
 
-No podemos saber qué habría pasado si el Barcelona hubiera fichado a alguno de ellos. El aporte del sistema es otro: **complementar el trabajo del ojeador** con evidencia sobre estilo y rendimiento, y no mirar solo las estrellas.
+El xG valora el remate, pero no la jugada que lo construyó. El **xT** (*Expected Threat*, amenaza esperada) divide la cancha en una grilla y le asigna a cada zona cuán peligroso es tener la pelota ahí. Un pase vale lo que sube esa amenaza: llevar la pelota al borde del área suma y tocar para atrás resta.
 
-## Mi parte en el proyecto
+![Cancha dividida en una grilla de 16 por 12 zonas, con colores cada vez más intensos cerca del arco rival.](xt-grid.webp)
 
-En el video final presenté la introducción, el dataset, las visualizaciones y el xG. En el repositorio participé de:
+*Amenaza de cada zona, atacando hacia la derecha: el valor se concentra frente al arco.*
 
-- Los ejercicios de análisis y visualización del Práctico 1: shot maps comparados y evolución del xG acumulado frente a los goles reales.
-- La curación y las conclusiones del Práctico 2, incluyendo correcciones al pipeline de conversión SPADL y el análisis de la distribución de tipos de acción.
-- El análisis comparativo de perfiles de jugadores entre ligas del Práctico 3.
+**Cómo está implementado.** Para cada zona se estima con qué frecuencia se remata, cuántos de esos remates son gol y a dónde va la pelota cuando no se remata. El valor se calcula iterando: una zona vale lo que se espera de rematar desde ahí más lo que valen las zonas a las que se puede mover la pelota.
 
-Trabajamos con ramas y pull requests en GitHub, notebooks separados por práctico y el README y la FAQ como documentación viva del proyecto.
+```python
+# transition[x, y, z, w]: probabilidad de mover la pelota de (x, y) a (z, w)
+xT = np.zeros((16, 12))
+for _ in range(10):
+    move_value = np.einsum('xyzw,zw->xy', transition, xT)
+    xT = pct_shoot * pct_goal + pct_move * move_value
 
-## Lo que me llevé
+# lo que aporta una acción
+xT_added = xT[end_x, end_y] - xT[start_x, start_y]
+```
 
-- **Los bugs silenciosos son los más caros.** El problema de las columnas duplicadas no rompía nada: solo dejaba datos faltantes que podrían haber pasado desapercibidos. Revisar cobertura de columnas clave se volvió parte del checklist.
-- **Las métricas no son intercambiables.** xG, xT y VAEP responden preguntas distintas y usarlas juntas da una lectura más rica que cualquiera por separado.
-- **El contexto futbolístico importa.** Entender por qué un arquero aparecía en el top de xT o por qué los delanteros tienen menos acciones por partido fue tan importante como el modelo.
-- **Documentar decisiones es parte del trabajo.** El reporte de curación y la FAQ nos obligaron a justificar cada decisión y facilitan que otra persona reproduzca el análisis.
+Probamos una grilla de 16×12 y otra cuatro veces más fina:
+
+| Grilla | Zonas | AUC | Brier |
+| --- | ---: | ---: | ---: |
+| 16×12 (elegida) | 192 | 0,686 | 0,0107 |
+| 32×24 | 768 | 0,685 | 0,0108 |
+
+*AUC mide cuánto distingue el modelo las acciones peligrosas (más alto es mejor) y Brier, el error de sus probabilidades (más bajo es mejor).*
+
+Rindieron igual, así que nos quedamos con la más simple: cada zona tiene más datos y la estimación es más estable. También encontramos una limitación: **entre los 15 jugadores con más xT había 5 arqueros**, porque al salir jugando desde el área cualquier pase suma. El xT mira dónde está la pelota, pero no el contexto.
+
+### VAEP: sumar el contexto
+
+**VAEP** (*Valuing Actions by Estimating Probabilities*, valorar acciones estimando probabilidades) usa dos modelos de clasificación que, mirando cada acción y las tres anteriores, estiman la probabilidad de que el equipo haga un gol en las próximas 10 acciones y la de que lo reciba. El valor de una acción es cuánto sube la primera menos cuánto sube la segunda, así que una recuperación defensiva también vale.
+
+**Cómo está implementado.** Con la librería [socceraction](https://github.com/ML-KULeuven/socceraction) armamos para cada acción un "estado de juego" con las acciones anteriores (tipo, resultado, parte del cuerpo, posición, movimiento y tiempo). Sobre esas variables entrenamos dos clasificadores, uno para marcar y otro para recibir, evaluados con predicciones sobre datos que el modelo no vio:
+
+```python
+gamestates = features.gamestates(actions, nb_prev_actions=3)
+X = pd.concat([fn(gamestates) for fn in feat_fns], axis=1).fillna(0)
+
+# uno para "marcar" y otro para "recibir"
+model = lgb.LGBMClassifier(n_estimators=100, max_depth=3, num_leaves=8,
+                           learning_rate=0.1, subsample=0.8, colsample_bytree=0.8)
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+p = cross_val_predict(model, X, y, cv=cv, method='predict_proba')[:, 1]
+
+# variación de ambas probabilidades en cada acción
+values = vaep_formula.value(actions, p_score, p_concede)
+```
+
+Comparamos dos algoritmos, XGBoost y LightGBM:
+
+| Métrica | XGBoost | LightGBM |
+| --- | ---: | ---: |
+| AUC, marcar | 0,774 | 0,776 |
+| AUC, recibir | 0,743 | 0,741 |
+| Brier, marcar | 0,0129 | 0,0129 |
+
+*Validación cruzada de 5 particiones. Los dos modelos, además, coinciden en 9 de los 10 mejores jugadores.*
+
+Dieron prácticamente igual y elegimos **LightGBM** porque es más rápido.
+
+![Dispersión del valor ofensivo y defensivo por partido de cada jugador, con Messi muy a la derecha del resto.](vaep-offense-defense.webp)
+
+*Cada punto es un jugador: hacia la derecha, más aporte ofensivo; hacia arriba, más aporte defensivo. Messi aparece muy a la derecha del resto.*
+
+La correlación entre xT y VAEP por jugador es de apenas **0,41**: miden cosas distintas. Por eso usamos las dos en el sistema de scouting.
+
+## Scouting: ¿quién podía reemplazar a Iniesta?
+
+El problema: encontrar un reemplazante con el mismo estilo de juego cuando un jugador se va del club o lo pide un nuevo cuerpo técnico. Tradicionalmente, un ojeador veía algunos partidos de ciertos jugadores, tomaba notas y proponía nombres. Nosotros invertimos el orden: primero se define el estilo que se busca y después se rastrea en todos los partidos de todos los jugadores disponibles. Así pueden aparecer jugadores menos conocidos y con menor valor de mercado.
+
+### Perfiles de juego
+
+Usamos aprendizaje no supervisado. Cada jugador queda representado como un vector con la proporción de cada tipo de acción **SPADL** (*Soccer Player Action Description Language*, un formato estándar para describir acciones de fútbol): pases, tiros, regates, entradas, intercepciones y demás. A ese vector le sumamos sus métricas VAEP. Después estandarizamos todo y agrupamos a los jugadores con **K-Means**, eligiendo la cantidad de grupos con el método del codo, la inercia y el coeficiente de silhouette:
+
+**Cómo está implementado.** Partimos de las acciones de cada jugador (con un mínimo de 100):
+
+```python
+# proporción de cada tipo de acción
+counts = actions.groupby(['player_id', 'type_name']).size().unstack(fill_value=0)
+counts = counts[counts.sum(axis=1) >= 100]
+profile = counts.div(counts.sum(axis=1), axis=0)
+
+# VAEP por partido, ofensivo y defensivo
+profile = profile.join(vaep_by_player, how='inner').fillna(0)
+X = StandardScaler().fit_transform(profile)
+clusters = KMeans(n_clusters=4, n_init=20, random_state=42).fit_predict(X)
+```
+
+| Grupos | Inercia | Silhouette |
+| ---: | ---: | ---: |
+| 2 | 21.020 | 0,202 |
+| 3 | 17.326 | 0,246 |
+| **4** | **14.933** | **0,266** |
+| 5 | 13.354 | 0,234 |
+| 6 | 11.979 | 0,244 |
+| 7 | 11.239 | 0,208 |
+
+*Cuatro grupos dan el mayor silhouette, que mide qué tan bien separados quedan.*
+
+Aparecen perfiles como arqueros, mediocampistas creativos, delanteros de área y defensores aguerridos. Para verlos usamos **UMAP**, una técnica que proyecta datos de muchas dimensiones en dos, tratando de que los parecidos queden cerca.
+
+UMAP se usa solo para dibujar el mapa; los grupos ya vienen calculados por K-Means:
+
+```python
+embedding = umap.UMAP(n_neighbors=15, min_dist=0.1, metric='cosine',
+                      random_state=42).fit_transform(X)
+```
+
+![Proyección UMAP de los jugadores en cuatro grupos de colores.](umap-clusters.webp)
+
+*Cada punto es un jugador y la cercanía indica un estilo parecido.*
+
+La similitud entre dos jugadores es la **similitud coseno** de sus vectores: si imaginamos a cada jugador como una flecha, cuanto menor es el ángulo entre dos flechas, más parecido juegan (1 es el máximo).
+
+Para buscar reemplazantes usamos solo las proporciones de acciones, sin VAEP: así la similitud mide cómo juega, y el rendimiento se compara aparte.
+
+```python
+# estilo, sin métricas de valor
+X_style = StandardScaler().fit_transform(profile[action_columns])
+similarity = cosine_similarity(X_style[[iniesta]], X_style)[0]
+
+# mismo puesto y al menos 10 partidos
+candidates = scout.assign(similarity=similarity)
+candidates = candidates[(candidates.position == 'MID') & (candidates.games >= 10)]
+candidates.nlargest(5, 'similarity')
+```
+
+### El caso Iniesta
+
+Al terminar la temporada 2017/18, Andrés Iniesta dejó el Barcelona y el club fichó a Philippe Coutinho y Arthur Melo. ¿Qué otras alternativas habría mostrado este método? Buscamos los jugadores más similares con al menos 10 partidos:
+
+| Jugador (edad) | Partidos | Similitud | VAEP | xT |
+| --- | ---: | ---: | ---: | ---: |
+| **Iniesta (34)** | 30 | 1,00 | 0,227 | 0,519 |
+| Kovačić (24) | 21 | 0,94 | 0,117 | 0,249 |
+| Modrić (33) | 26 | 0,92 | 0,247 | 0,616 |
+| Allan (28) | 38 | 0,92 | 0,233 | 0,258 |
+| Ceballos (22) | 11 | 0,89 | 0,246 | 0,161 |
+
+*VAEP y xT son promedios por partido; miden rendimiento y no intervienen en la similitud.*
+
+![Radares que comparan a Iniesta con Kovačić y con Modrić.](radars.webp)
+
+*Percentiles entre mediocampistas: en amarillo Iniesta y en celeste el jugador comparado. Kovačić es el más parecido por estilo y Modrić, el similar con más VAEP.*
+
+![Barras de VAEP y xT por partido de Iniesta y sus cinco jugadores más similares.](similar-players.webp)
+
+*Iniesta en amarillo frente a los cinco más similares; en verde, los que lo superan en esa métrica.*
+
+**Kovačić** es el más parecido por estilo, pero rinde la mitad en VAEP. **Modrić, Allan y Ceballos** lo superan en VAEP, y Modrić también en xT, aunque tenía 33 años y, como Kovačić, pertenecía al Real Madrid. De ahí salen dos prospectos:
+
+- **Allan** (Napoli): VAEP similar al de Iniesta, más acciones defensivas y remates y una cantidad de regates parecida, aunque menos xT.
+- **Dani Ceballos**: mucho más joven, con VAEP y acciones ofensivas similares y gran proyección, aunque con una muestra más chica (11 partidos).
+
+| Jugador | Referencia | Valor |
+| --- | --- | ---: |
+| Coutinho | fichaje, con variables | 160 M€ |
+| Arthur | fichaje, con variables | 40 M€ |
+| Ceballos | fichaje por el Real Madrid | 16,5 M€ |
+| Allan | valor de mercado | 32 M€ |
+
+*Coutinho y Arthur representaron 200 millones de euros; Ceballos y Allan sumaban 48,5 millones.*
+
+## La conclusión
+
+No podemos saber cómo habrían rendido Allan o Ceballos en el Barcelona. Sí que el análisis de grandes cantidades de datos es un muy buen complemento para el scouting: no necesariamente reemplaza al ojeador, pero le da información para afinar la puntería y no mirar solo a las estrellas.
 
 ## Links
 
-**[Repositorio con notebooks, datos procesados y documentación](https://github.com/guillealonso/futbol-ciencia-datos-2026)**
+**[Repositorio con notebooks, datos procesados y documentación](https://github.com/ggonzalez-exxo/futbol-ciencia-datos-2026)**
 
-**[Video de presentación final de la mentoría](https://drive.google.com/file/d/1OmD3yhpV34kkVz9Opc_E4hw3d2ZkuoAZ/view?usp=sharing)**
-
-<https://drive.google.com/file/d/1OmD3yhpV34kkVz9Opc_E4hw3d2ZkuoAZ/view>
-
-**[Presentación del sistema de scouting (PDF)](https://github.com/guillealonso/futbol-ciencia-datos-2026/blob/main/notebooks/Presentacion%20P3_Sistema_Scouting.pdf)**
+**[Presentación del sistema de scouting (PDF)](https://github.com/ggonzalez-exxo/futbol-ciencia-datos-2026/blob/main/notebooks/Presentacion%20P3_Sistema_Scouting.pdf)**
 
 **[Diplomatura en Ciencia de Datos, Aprendizaje Automático y sus Aplicaciones](https://diplodatos.famaf.unc.edu.ar/)**

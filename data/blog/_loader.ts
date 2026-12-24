@@ -17,6 +17,7 @@ export type BlogPost = {
   comment_section_title: string;
   readingTimeMins: number;
   coverUrl?: string;
+  shareImageUrl?: string;
   excerpt: string;
   source: string;
 };
@@ -72,7 +73,17 @@ export const createBlogLoader = (locale: BlogLocale) => {
         (fileName) => path.parse(fileName).name === 'cover'
       );
       const coverUrl = coverFileName && `/blog/${locale}/${id}/${coverFileName}`;
-      const excerpt = ellipsize(markdownToTxt(body), 256);
+      // `share.*` is only used for link previews, it is not shown in the post
+      const shareFileName = childFileNames.find(
+        (fileName) => path.parse(fileName).name === 'share'
+      );
+      const shareImageUrl = shareFileName && `/blog/${locale}/${id}/${shareFileName}`;
+      // A leading video link must not end up as the text of the excerpt
+      const text = body
+        .replace(/^<https?:\/\/[^>\s]+>$/gmu, '')
+        .trim()
+        .replace(/^#{1,6} .*$/mu, (heading, offset: number) => (offset === 0 ? '' : heading));
+      const excerpt = ellipsize(markdownToTxt(text).trim(), 256);
 
       const post: BlogPost = {
         id,
@@ -82,6 +93,7 @@ export const createBlogLoader = (locale: BlogLocale) => {
         comment_section_title,
         readingTimeMins,
         coverUrl,
+        shareImageUrl,
         excerpt,
         source: body
       };
@@ -100,6 +112,7 @@ export const createBlogLoader = (locale: BlogLocale) => {
         comment_section_title: post.comment_section_title,
         readingTimeMins: post.readingTimeMins,
         coverUrl: post.coverUrl,
+        shareImageUrl: post.shareImageUrl,
         excerpt: post.excerpt
       };
 

@@ -93,10 +93,10 @@ const BlogPostPage: NextPage<BlogPostPageProps> = ({ post }) => {
       <Meta
         title={post.title}
         description={post.excerpt}
-        imageUrl={post.coverUrl}
+        imageUrl={post.shareImageUrl || post.coverUrl}
         imageAlt={post.title}
-        imageWidth={post.coverUrl ? 800 : undefined}
-        imageHeight={post.coverUrl ? 450 : undefined}
+        imageWidth={post.shareImageUrl ? 1200 : post.coverUrl ? 800 : undefined}
+        imageHeight={post.shareImageUrl ? 630 : post.coverUrl ? 450 : undefined}
         rssUrl="/blog/en/rss.xml"
         publishedTime={post.date}
         hreflang={[
