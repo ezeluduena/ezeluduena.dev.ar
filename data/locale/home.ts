@@ -7,9 +7,9 @@ const homeTranslations = {
     highlightsTitle: 'Selected work',
     highlights: [
       {
-        href: '/blog/en/odoo-union',
-        name: 'Odoo Union',
-        text: 'labor union management, used by five organizations.'
+        href: '/blog/en/futbol-ciencia-datos-2026',
+        name: 'Applied Data Science in Football',
+        text: 'use of machine learning for player performance metrics and clustering for a scouting system.'
       },
       {
         href: '/blog/en/odoo-argentina',
@@ -43,9 +43,9 @@ const homeTranslations = {
     highlightsTitle: 'Trabajos destacados',
     highlights: [
       {
-        href: '/blog/es/odoo-union',
-        name: 'Odoo Union',
-        text: 'gestión de sindicatos, usado por cinco organizaciones.'
+        href: '/blog/es/futbol-ciencia-datos-2026',
+        name: 'Ciencia de Datos Aplicada al Fútbol',
+        text: 'uso de machine learning para métricas de rendimiento de jugadores y clustering para un sistema de scouting.'
       },
       {
         href: '/blog/es/odoo-argentina',
