@@ -102,7 +102,7 @@ Path alias: `~/*` → repo root (e.g. `~/components/layout`, `~/hooks/useLocale`
 - **Categories:** `'odoo' | 'data-science' | 'backend' | 'web'`.
 - **Nested i18n:** `data/locale/projects.ts` → `{ en: { title, description, categories: {...}, projects: { '<id>': { name, description, url } } }, es: {...} }`.
 - **Filters:** category, technology and sort order live in the URL (`?cat=&tech=&sort=`); tabs show counts.
-- **Cards:** image, years and status, name, role/result (`highlight`), description, clickable tech chips, read/code/homepage links. `featured` projects are grouped first.
+- **Cards:** image, years and status, name, role/result (`highlight`), description, clickable tech chips, read/code/homepage links. `featured` projects get their own section only in the unfiltered, relevance-sorted view.
 
 ### Talks (`data/talks/index.ts` + `pages/talks/index.tsx`)
 

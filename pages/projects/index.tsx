@@ -1,5 +1,6 @@
 import c from 'classnames';
 import { GetStaticProps, NextPage } from 'next';
+import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import { FC } from 'react';
 import { FiBookOpen, FiCode, FiExternalLink } from 'react-icons/fi';
@@ -73,6 +74,7 @@ const ProjectCard: FC<ProjectCardProps> = ({
     <article
       id={project.id}
       className={c(
+        'relative',
         'flex',
         'flex-col',
         'overflow-hidden',
@@ -138,7 +140,19 @@ const ProjectCard: FC<ProjectCardProps> = ({
             {t.status[project.status]}
           </span>
         </p>
-        <h3 className={c('text-lg', 'font-semibold', 'leading-snug')}>{translation.name}</h3>
+        <h3 className={c('text-lg', 'font-semibold', 'leading-snug')}>
+          {translation.url ? (
+            // The `after` box stretches this link over the whole card
+            <NextLink
+              href={translation.url}
+              className={c('after:absolute', 'after:inset-0', 'rounded', focusRing)}
+            >
+              {translation.name}
+            </NextLink>
+          ) : (
+            translation.name
+          )}
+        </h3>
         {translation.highlight && (
           <p
             className={c(
@@ -156,13 +170,24 @@ const ProjectCard: FC<ProjectCardProps> = ({
           {translation.description}
         </p>
         {project.partOf && (
-          <p className="text-sm">
+          <p className="relative z-10 w-fit text-sm">
             {t.partOfLabel}{' '}
             <Link href={`/blog/${locale}/${project.partOf}`}>{translate(project.partOf).name}</Link>
           </p>
         )}
 
-        <div className={c('flex', 'flex-wrap', 'gap-1.5', 'mt-auto', 'pt-2')}>
+        <div
+          className={c(
+            'relative',
+            'z-10',
+            'w-fit',
+            'flex',
+            'flex-wrap',
+            'gap-1.5',
+            'mt-auto',
+            'pt-2'
+          )}
+        >
           {project.technologies.map((tech) => (
             <button
               key={tech}
@@ -178,6 +203,8 @@ const ProjectCard: FC<ProjectCardProps> = ({
 
         <div
           className={c(
+            'relative',
+            'z-10',
             'flex',
             'flex-wrap',
             'gap-4',
@@ -260,20 +287,23 @@ const ProjectsPage: NextPage<ProjectsPageProps> = ({ projects }) => {
       description: ''
     };
 
-  const groups =
+  const isFiltered = activeCategory !== 'all' || Boolean(activeTech);
+  // Featured and other projects are only told apart in the default, unfiltered view
+  const sectioned = sort === 'relevance' && !isFiltered;
+
+  const sortedProjects =
     sort === 'recent'
-      ? [
-          {
-            title: undefined,
-            items: [...filteredProjects].sort(
-              (a, b) => b.endYear - a.endYear || b.startYear - a.startYear
-            )
-          }
-        ]
-      : [
-          { title: t.featuredTitle, items: filteredProjects.filter((p) => p.featured) },
-          { title: t.othersTitle, items: filteredProjects.filter((p) => !p.featured) }
-        ];
+      ? [...filteredProjects].sort((a, b) => b.endYear - a.endYear || b.startYear - a.startYear)
+      : [...filteredProjects].sort(
+          (a, b) => Number(b.featured ?? false) - Number(a.featured ?? false)
+        );
+
+  const groups = !sectioned
+    ? [{ title: undefined, items: sortedProjects }]
+    : [
+        { title: t.featuredTitle, items: filteredProjects.filter((p) => p.featured) },
+        { title: t.othersTitle, items: filteredProjects.filter((p) => !p.featured) }
+      ];
 
   return (
     <>
@@ -401,7 +431,7 @@ const ProjectsPage: NextPage<ProjectsPageProps> = ({ projects }) => {
                   <ProjectCard
                     key={project.id}
                     project={project}
-                    highlighted={sort === 'relevance' && Boolean(project.featured)}
+                    highlighted={sectioned && Boolean(project.featured)}
                     t={t}
                     locale={locale}
                     translate={translate}
