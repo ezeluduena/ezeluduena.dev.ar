@@ -16,6 +16,8 @@ export type Talk = {
   language?: string;
   // 16:9 image, usually the first slide (public/talks/covers/)
   cover?: string;
+  // Id of a related blog post, the same in both languages
+  blog?: string;
   // Pictures of the event (public/talks/photos/<talk>/); the gallery is hidden when empty
   photos?: TalkPhoto[];
 };
@@ -30,6 +32,7 @@ const talks: Talk[] = [
     event_url: 'https://awstudentcommunitydaycba.com/',
     slides_url: '/talks/programa_sol3_aws_student_community_day.pdf',
     cover: '/talks/covers/programa_sol3_aws_student_community_day.webp',
+    blog: 'sol3',
     language: 'Español'
   },
   {
@@ -41,6 +44,7 @@ const talks: Talk[] = [
     event_url: 'https://librebase.org.ar/flisol-cordoba-2026/',
     slides_url: '/talks/programa_sol3.pdf',
     cover: '/talks/covers/programa_sol3.webp',
+    blog: 'sol3',
     with: 'Araceli Acosta',
     video_url: 'https://www.youtube.com/watch?v=Mlv6Eh4_Ba0',
     language: 'Español'

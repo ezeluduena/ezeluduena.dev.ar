@@ -1,7 +1,9 @@
 import c from 'classnames';
 import { GetStaticProps, NextPage } from 'next';
+import NextLink from 'next/link';
 import { FC } from 'react';
 import {
+  FiBookOpen,
   FiCalendar,
   FiFileText,
   FiMapPin,
@@ -92,6 +94,7 @@ const TalkCard: FC<TalkCardProps> = ({ talk, locale, priority }) => {
   return (
     <article
       className={c(
+        'relative',
         'flex',
         'flex-col',
         'md:flex-row',
@@ -108,25 +111,23 @@ const TalkCard: FC<TalkCardProps> = ({ talk, locale, priority }) => {
         'hover:shadow-lg'
       )}
     >
-      {cover &&
-        (slidesUrl ? (
-          // Mouse shortcut to the slides; keyboard users have the button below
-          <a
-            href={slidesUrl}
-            target="_blank"
-            rel="noreferrer"
-            tabIndex={-1}
-            className={coverClassName}
-          >
-            {cover}
-          </a>
-        ) : (
-          <div className={coverClassName}>{cover}</div>
-        ))}
+      {cover && <div className={coverClassName}>{cover}</div>}
 
       <div className={c('flex', 'flex-col', 'grow', 'min-w-0', 'gap-2', 'p-4')}>
         <h3 className={c('text-lg', 'font-semibold', 'leading-snug')}>
-          {talk.url ? <Link href={translate(talk.url)}>{name}</Link> : name}
+          {slidesUrl ? (
+            // The `after` box stretches this link over the whole card
+            <a
+              href={slidesUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={c('after:absolute', 'after:inset-0', 'rounded', focusRing)}
+            >
+              {name}
+            </a>
+          ) : (
+            name
+          )}
         </h3>
 
         <div
@@ -145,7 +146,9 @@ const TalkCard: FC<TalkCardProps> = ({ talk, locale, priority }) => {
             <Inline>
               <FiMapPin aria-hidden className="shrink-0" />
               {talk.event_url ? (
-                <Link href={translate(talk.event_url)}>{translate(talk.event)}</Link>
+                <Link href={translate(talk.event_url)} className="relative z-10">
+                  {translate(talk.event)}
+                </Link>
               ) : (
                 <span>{translate(talk.event)}</span>
               )}
@@ -207,7 +210,10 @@ const TalkCard: FC<TalkCardProps> = ({ talk, locale, priority }) => {
         )}
 
         {talk.photos && talk.photos.length > 0 && (
-          <ul aria-label={t.photos} className={c('grid', 'grid-cols-3', 'sm:grid-cols-4', 'gap-2')}>
+          <ul
+            aria-label={t.photos}
+            className={c('relative', 'z-10', 'grid', 'grid-cols-3', 'sm:grid-cols-4', 'gap-2')}
+          >
             {talk.photos.map((photo) => (
               <li key={photo.src}>
                 <a
@@ -228,8 +234,19 @@ const TalkCard: FC<TalkCardProps> = ({ talk, locale, priority }) => {
           </ul>
         )}
 
-        {(slidesUrl || talk.video_url) && (
-          <div className={c('flex', 'flex-wrap', 'gap-2', 'mt-auto', 'pt-2')}>
+        {(slidesUrl || talk.video_url || talk.blog) && (
+          <div
+            className={c(
+              'relative',
+              'z-10',
+              'w-fit',
+              'flex',
+              'flex-wrap',
+              'gap-2',
+              'mt-auto',
+              'pt-2'
+            )}
+          >
             {slidesUrl && (
               <a
                 href={slidesUrl}
@@ -253,6 +270,13 @@ const TalkCard: FC<TalkCardProps> = ({ talk, locale, priority }) => {
                 {t.video}
                 <span className="sr-only">: {name}</span>
               </a>
+            )}
+            {talk.blog && (
+              <NextLink href={`/blog/${locale}/${talk.blog}`} className={actionClassName(false)}>
+                <FiBookOpen aria-hidden />
+                {t.post}
+                <span className="sr-only">: {name}</span>
+              </NextLink>
             )}
           </div>
         )}

@@ -106,9 +106,9 @@ Path alias: `~/*` → repo root (e.g. `~/components/layout`, `~/hooks/useLocale`
 
 ### Talks (`data/talks/index.ts` + `pages/talks/index.tsx`)
 
-- **Data model:** `Talk = { name, url?, description?, date?, event?, event_url?, video_url?, slides_url?, with?, language?, cover?, photos? }`, `photos: { src, alt }[]`. Content authored in Spanish.
+- **Data model:** `Talk = { name, url?, description?, date?, event?, event_url?, video_url?, slides_url?, with?, language?, cover?, blog?, photos? }`, `photos: { src, alt }[]`. Content authored in Spanish.
 - **Translation pattern:** `data/locale/talks.ts` maps Spanish strings → English. Page renders `t[string] || string` (fallback to original). Interface labels (`slides`, `video`, `with`, …) are keys under both `en` and `es`.
-- **Cards:** one per talk, grouped by year on a timeline: cover, title, event and date, description, co-presenters, photo gallery (only when `photos` is non-empty), slides/video buttons.
+- **Cards:** one per talk, grouped by year on a timeline: cover, title, event and date, description, co-presenters, photo gallery (only when `photos` is non-empty), slides/video buttons and a related-post button (`blog`, a post id). The whole card opens the slides in a new tab.
 - Slides PDFs in `public/talks/`, covers in `public/talks/covers/`, event photos in `public/talks/photos/<talk>/`.
 
 ## Configuration

@@ -24,6 +24,7 @@ const talksTranslations = {
     'with': 'With',
     'language': 'Language',
     'cover': 'Cover',
+    'post': 'Read the post',
     'photos': 'Event photos'
   },
   es: {
@@ -34,6 +35,7 @@ const talksTranslations = {
     with: 'Con',
     language: 'Idioma',
     cover: 'Portada',
+    post: 'Leer el artículo',
     photos: 'Fotos del evento'
   }
 };
