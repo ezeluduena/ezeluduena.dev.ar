@@ -41,6 +41,16 @@ const HomePage: NextPage = () => {
             <Paragraph>{t.introduction}</Paragraph>
           </div>
 
+          <div className={c('text-center', 'md:text-left')}>
+            <Paragraph>
+              {t.study1}
+              <Link href={famafLccUrl}>{t.study2}</Link>
+              {t.study3}
+              <Link href={diplomaUrl}>{t.study4}</Link>
+              {t.study5}
+            </Paragraph>
+          </div>
+
           <Heading level={3}>{t.highlightsTitle}</Heading>
           <List>
             {t.highlights.map((highlight) => (
@@ -51,13 +61,6 @@ const HomePage: NextPage = () => {
           </List>
 
           <div className={c('text-center', 'md:text-left')}>
-            <Paragraph>
-              {t.study1}
-              <Link href={famafLccUrl}>{t.study2}</Link>
-              {t.study3}
-              <Link href={diplomaUrl}>{t.study4}</Link>
-              {t.study5}
-            </Paragraph>
             <Paragraph>
               {t.projects1}
               <Link href={'/projects'}>{t.projects2}</Link> {t.projects3}
