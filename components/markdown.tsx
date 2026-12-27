@@ -80,13 +80,14 @@ const Markdown: FC<MarkdownProps> = ({ source, transformUrl }) => {
           return <Link href={href || '#'}>{children}</Link>;
         },
         p: ({ node, children }) => {
-          // A paragraph holding only a `<url>` video link is shown as a player
+          // A paragraph holding only a video link is shown as a player
           const [child, ...rest] = node?.children ?? [];
 
           if (rest.length === 0 && child?.type === 'element' && child.tagName === 'a') {
             const href = String(child.properties.href);
             const text = child.children[0]?.type === 'text' ? child.children[0].value : undefined;
-            const src = text === href ? getVideoEmbedUrl(href) : undefined;
+            const isSiteVideo = href.startsWith('/') && href.endsWith('.mp4');
+            const src = text === href ? (isSiteVideo ? href : getVideoEmbedUrl(href)) : undefined;
 
             if (src) {
               return <Video src={src} />;

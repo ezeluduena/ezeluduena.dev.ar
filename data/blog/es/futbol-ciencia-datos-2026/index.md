@@ -5,7 +5,7 @@ description: 'Como proyecto de mentoría de la Diplomatura en Ciencia de Datos d
 comment_section_title: 'Applied Data Science in Football: a DiploDatos 2026 mentorship project'
 ---
 
-<https://drive.google.com/file/d/1OmD3yhpV34kkVz9Opc_E4hw3d2ZkuoAZ/view>
+[/videos/futbol-ciencia-datos-2026.mp4](/videos/futbol-ciencia-datos-2026.mp4)
 
 ## El proyecto
 

@@ -106,9 +106,10 @@ Path alias: `~/*` → repo root (e.g. `~/components/layout`, `~/hooks/useLocale`
 
 ### Talks (`data/talks/index.ts` + `pages/talks/index.tsx`)
 
-- **Data model:** `Talk = { name, url?, description?, date?, event?, event_url?, video_url?, slides_url?, with?, language? }`. Content authored in Spanish.
-- **Translation pattern:** `data/locale/talks.ts` maps Spanish strings → English. Page renders `t[string] || string` (fallback to original).
-- Slides PDFs in `public/talks/`.
+- **Data model:** `Talk = { name, url?, description?, date?, event?, event_url?, video_url?, slides_url?, with?, language?, cover?, photos? }`, `photos: { src, alt }[]`. Content authored in Spanish.
+- **Translation pattern:** `data/locale/talks.ts` maps Spanish strings → English. Page renders `t[string] || string` (fallback to original). Interface labels (`slides`, `video`, `with`, …) are keys under both `en` and `es`.
+- **Cards:** one per talk, grouped by year on a timeline: cover, title, event and date, description, co-presenters, photo gallery (only when `photos` is non-empty), slides/video buttons.
+- Slides PDFs in `public/talks/`, covers in `public/talks/covers/`, event photos in `public/talks/photos/<talk>/`.
 
 ## Configuration
 
@@ -200,6 +201,10 @@ Path alias: `~/*` → repo root (e.g. `~/components/layout`, `~/hooks/useLocale`
 To embed a YouTube or Google Drive video, put `<video url>` alone on its own paragraph. Regular
 `[text](url)` links stay as links. Drive files must be shared with "anyone with the link".
 
+Drive's embedded player breaks on phones. To use the browser's own player, put the file in
+`public/videos/<name>.mp4` (H.264, under 100 MB) with a `<name>.jpg` poster, and write
+`[/videos/<name>.mp4](/videos/<name>.mp4)` alone on its own paragraph.
+
 ### Project
 
 1. Add to `data/projects/index.ts` (see the `Project` type) and add `public/projects/<id>.svg` (400×180).
@@ -211,3 +216,8 @@ To embed a YouTube or Google Drive video, put `<video url>` alone on its own par
 1. Add to `data/talks/index.ts` (Spanish content).
 2. Add Spanish strings as keys under `en` in `data/locale/talks.ts` with English translations.
 3. Place slides in `public/talks/`.
+4. Cover: a 16:9 WebP (960×540) in `public/talks/covers/`, set in `cover`. From the first slide:
+   `pdftoppm -f 1 -l 1 -r 144 -png -singlefile <slides>.pdf /tmp/cover && magick /tmp/cover.png -resize '960x540!' -strip -quality 80 public/talks/covers/<talk>.webp`
+5. Photos (optional): resize to ~1600px wide, place in `public/talks/photos/<talk>/`, and add
+   `photos: [{ src: '/talks/photos/<talk>/1.webp', alt: '…' }]` to the talk. Write `alt` in Spanish and
+   add its translation in `data/locale/talks.ts`.

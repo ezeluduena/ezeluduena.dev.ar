@@ -14,6 +14,20 @@ const driveLabels = {
 
 const Video: FC<VideoProps> = ({ src }) => {
   const { locale } = useLocale();
+
+  // Videos hosted on the site use the browser's own player, with a same-named `.jpg` as poster
+  if (src.endsWith('.mp4')) {
+    return (
+      <video
+        className={c('my-4', 'aspect-video', 'w-full', 'rounded', 'bg-black')}
+        src={src}
+        poster={src.replace(/mp4$/u, 'jpg')}
+        controls
+        playsInline
+        preload="none"
+      />
+    );
+  }
   // Drive's embedded player often fails on phones, so also offer its own page
   const driveUrl = src.startsWith('https://drive.google.com/')
     ? src.replace(/\/preview$/u, '/view')

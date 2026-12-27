@@ -81,6 +81,7 @@ export const createBlogLoader = (locale: BlogLocale) => {
       // A leading video link must not end up as the text of the excerpt
       const text = body
         .replace(/^<https?:\/\/[^>\s]+>$/gmu, '')
+        .replace(/^\[(\/[^\]\s]+\.mp4)\]\(\1\)$/gmu, '')
         .trim()
         .replace(/^#{1,6} .*$/mu, (heading, offset: number) => (offset === 0 ? '' : heading));
       const excerpt = ellipsize(markdownToTxt(text).trim(), 256);
