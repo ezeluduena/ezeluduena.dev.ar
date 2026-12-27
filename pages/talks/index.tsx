@@ -1,5 +1,6 @@
 import c from 'classnames';
 import { GetStaticProps, NextPage } from 'next';
+import { FC } from 'react';
 import {
   FiCalendar,
   FiFileText,
@@ -9,6 +10,7 @@ import {
   FiVideo
 } from 'react-icons/fi';
 import Heading from '~/components/heading';
+import Image from '~/components/image';
 import Inline from '~/components/inline';
 import Link from '~/components/link';
 import Meta from '~/components/meta';
@@ -27,9 +29,241 @@ type TalksPageProps = {
   talks: Talk[];
 };
 
+const focusRing = [
+  'focus-visible:outline-none',
+  'focus-visible:ring-2',
+  'focus-visible:ring-cyan-500',
+  'focus-visible:ring-offset-2',
+  'dark:focus-visible:ring-offset-neutral-900'
+];
+
+const actionClassName = (primary: boolean) =>
+  c(
+    'inline-flex',
+    'items-center',
+    'gap-1.5',
+    'rounded-lg',
+    'border',
+    'px-3',
+    'py-1.5',
+    'text-sm',
+    'font-medium',
+    'transition-colors',
+    focusRing,
+    primary
+      ? 'border-cyan-700 bg-cyan-700 text-white hover:bg-cyan-800 dark:border-cyan-400 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300'
+      : 'border-neutral-300 dark:border-neutral-600 hover:border-cyan-500 dark:hover:border-cyan-500'
+  );
+
+type TalkCardProps = {
+  talk: Talk;
+  locale: 'en' | 'es';
+  priority: boolean;
+};
+
+const TalkCard: FC<TalkCardProps> = ({ talk, locale, priority }) => {
+  const t: { [key: string]: string } = talksTranslations[locale];
+  const translate = (value: string) => t[value] || value;
+  const name = translate(talk.name);
+  const slidesUrl = talk.slides_url && translate(talk.slides_url);
+
+  const cover = talk.cover && (
+    <Image src={talk.cover} alt={`${t.cover}: ${name}`} priority={priority} />
+  );
+  const coverClassName = c(
+    'block',
+    'self-start',
+    'overflow-hidden',
+    'bg-neutral-100',
+    'border-b',
+    'md:border-b-0',
+    'md:border-r',
+    'border-neutral-200',
+    'dark:border-neutral-700',
+    'md:w-2/5',
+    'md:shrink-0',
+    'md:m-4',
+    'md:mr-0',
+    'md:border',
+    'md:rounded-lg',
+    '[&>img]:aspect-video [&>img]:w-full [&>img]:object-cover'
+  );
+
+  return (
+    <article
+      className={c(
+        'flex',
+        'flex-col',
+        'md:flex-row',
+        'overflow-hidden',
+        'rounded-xl',
+        'border',
+        'border-neutral-200',
+        'dark:border-neutral-700',
+        'dark:bg-neutral-800/40',
+        'shadow-sm',
+        'transition',
+        'hover:border-cyan-500',
+        'dark:hover:border-cyan-500',
+        'hover:shadow-lg'
+      )}
+    >
+      {cover &&
+        (slidesUrl ? (
+          // Mouse shortcut to the slides; keyboard users have the button below
+          <a
+            href={slidesUrl}
+            target="_blank"
+            rel="noreferrer"
+            tabIndex={-1}
+            className={coverClassName}
+          >
+            {cover}
+          </a>
+        ) : (
+          <div className={coverClassName}>{cover}</div>
+        ))}
+
+      <div className={c('flex', 'flex-col', 'grow', 'min-w-0', 'gap-2', 'p-4')}>
+        <h3 className={c('text-lg', 'font-semibold', 'leading-snug')}>
+          {talk.url ? <Link href={translate(talk.url)}>{name}</Link> : name}
+        </h3>
+
+        <div
+          className={c(
+            'flex',
+            'flex-wrap',
+            'gap-x-3',
+            'gap-y-1',
+            'text-sm',
+            'font-medium',
+            'text-cyan-800',
+            'dark:text-cyan-300'
+          )}
+        >
+          {talk.event && (
+            <Inline>
+              <FiMapPin aria-hidden className="shrink-0" />
+              {talk.event_url ? (
+                <Link href={translate(talk.event_url)}>{translate(talk.event)}</Link>
+              ) : (
+                <span>{translate(talk.event)}</span>
+              )}
+            </Inline>
+          )}
+          {talk.date && (
+            <Inline>
+              <FiCalendar aria-hidden className="shrink-0" />
+              <time dateTime={talk.date}>
+                {new Date(talk.date).toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-US', {
+                  timeZone: 'UTC',
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                })}
+              </time>
+            </Inline>
+          )}
+        </div>
+
+        {talk.description && (
+          <p
+            className={c('text-sm', 'leading-relaxed', 'text-neutral-700', 'dark:text-neutral-300')}
+          >
+            {translate(talk.description)}
+          </p>
+        )}
+
+        {(talk.with || talk.language) && (
+          <div
+            className={c(
+              'flex',
+              'flex-wrap',
+              'gap-x-3',
+              'gap-y-1',
+              'text-sm',
+              'text-neutral-600',
+              'dark:text-neutral-400'
+            )}
+          >
+            {talk.with && (
+              <Inline>
+                <FiUsers aria-hidden className="shrink-0" />
+                <span>
+                  {t.with} {translate(talk.with)}
+                </span>
+              </Inline>
+            )}
+            {talk.language && (
+              <Inline>
+                <FiMessageCircle aria-hidden className="shrink-0" />
+                <span>
+                  <span className="sr-only">{t.language}: </span>
+                  {translate(talk.language)}
+                </span>
+              </Inline>
+            )}
+          </div>
+        )}
+
+        {talk.photos && talk.photos.length > 0 && (
+          <ul aria-label={t.photos} className={c('grid', 'grid-cols-3', 'sm:grid-cols-4', 'gap-2')}>
+            {talk.photos.map((photo) => (
+              <li key={photo.src}>
+                <a
+                  href={photo.src}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={c(
+                    'block',
+                    'rounded-md',
+                    '[&>img]:aspect-square [&>img]:w-full [&>img]:rounded-md [&>img]:object-cover',
+                    focusRing
+                  )}
+                >
+                  <Image src={photo.src} alt={translate(photo.alt)} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {(slidesUrl || talk.video_url) && (
+          <div className={c('flex', 'flex-wrap', 'gap-2', 'mt-auto', 'pt-2')}>
+            {slidesUrl && (
+              <a
+                href={slidesUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={actionClassName(true)}
+              >
+                <FiFileText aria-hidden />
+                {t.slides}
+                <span className="sr-only">: {name} (PDF)</span>
+              </a>
+            )}
+            {talk.video_url && (
+              <a
+                href={translate(talk.video_url)}
+                target="_blank"
+                rel="noreferrer"
+                className={actionClassName(false)}
+              >
+                <FiVideo aria-hidden />
+                {t.video}
+                <span className="sr-only">: {name}</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+};
+
 const TalksPage: NextPage<TalksPageProps> = ({ talks }) => {
   const locale = useLocale().locale;
-  const t: { [key: string]: string } = talksTranslations[locale];
+  const t = talksTranslations[locale];
 
   const talksByYear = groupBy(talks, (talk) =>
     talk.date ? new Date(talk.date).getUTCFullYear() : new Date().getFullYear()
@@ -44,136 +278,25 @@ const TalksPage: NextPage<TalksPageProps> = ({ talks }) => {
         <Paragraph>{t.description}</Paragraph>
       </section>
 
-      <section className={c('mt-8', 'space-y-6')}>
+      <div className={c('mt-8', 'space-y-6')}>
         {talksByYear.map(({ key: year, items }, i) => (
-          <section key={i}>
+          <section key={year}>
             <Heading level={2}>{year}</Heading>
 
-            <div className={c('ml-4')}>
+            <div className={c('sm:ml-4')}>
               <Timeline>
-                {items.map((talk, i) => (
-                  <TimelineItem key={i}>
-                    {/* Title */}
-                    <div className={c('text-lg')}>
-                      {talk.url ? (
-                        <Link href={t[talk.url] || talk.url}>{t[talk.name] || talk.name}</Link>
-                      ) : (
-                        t[talk.name] || talk.name
-                      )}
+                {items.map((talk, j) => (
+                  <TimelineItem key={talk.name}>
+                    <div className="py-1">
+                      <TalkCard talk={talk} locale={locale} priority={i === 0 && j === 0} />
                     </div>
-
-                    <div
-                      className={c(
-                        'grow',
-                        'my-1',
-                        'space-y-1',
-                        'text-neutral-600',
-                        'dark:text-neutral-400'
-                      )}
-                    >
-                      {/* Description */}
-                      <div>{talk.description && (t[talk.description] || talk.description)}</div>
-                    </div>
-
-                    {/* Misc info */}
-                    <div className={c('flex', 'flex-wrap', 'gap-x-3', 'font-light')}>
-                      {talk.date && (
-                        <Inline>
-                          <FiCalendar strokeWidth={1} />
-                          <div>
-                            {locale === 'es'
-                              ? new Date(talk.date).toLocaleDateString('es-ES', {
-                                  timeZone: 'UTC',
-                                  year: 'numeric',
-                                  month: 'long',
-                                  day: 'numeric'
-                                })
-                              : new Date(talk.date).toLocaleDateString('en-US', {
-                                  timeZone: 'UTC',
-                                  year: 'numeric',
-                                  month: 'long',
-                                  day: 'numeric'
-                                })}
-                          </div>
-                        </Inline>
-                      )}
-
-                      {talk.event && (
-                        <Inline>
-                          <FiMapPin strokeWidth={1} />
-                          <div>
-                            {talk.event_url ? (
-                              <Link href={t[talk.event_url] || talk.event_url}>
-                                {t[talk.event] || talk.event}
-                              </Link>
-                            ) : (
-                              t[talk.event] || talk.event
-                            )}
-                          </div>
-                        </Inline>
-                      )}
-
-                      {talk.video_url && (
-                        <Inline>
-                          <FiVideo strokeWidth={1} />
-                          <div>
-                            <Link href={t[talk.video_url] || talk.video_url}>Video</Link>
-                          </div>
-                        </Inline>
-                      )}
-
-                      {talk.slides_url && (
-                        <Inline>
-                          <FiFileText strokeWidth={1} />
-                          <div>
-                            <Link href={t[talk.slides_url] || talk.slides_url}>
-                              {locale === 'es' ? 'Diapositivas' : 'Slides'}
-                            </Link>
-                          </div>
-                        </Inline>
-                      )}
-                    </div>
-
-                    {talk.language && (
-                      <div
-                        className={c(
-                          'flex',
-                          'items-center',
-                          'gap-1',
-                          'text-sm',
-                          'text-neutral-600',
-                          'dark:text-neutral-400'
-                        )}
-                      >
-                        <FiMessageCircle strokeWidth={1} />
-                        <div>{t[talk.language] || talk.language}</div>
-                      </div>
-                    )}
-
-                    {talk.with && (
-                      <div
-                        className={c(
-                          'flex',
-                          'items-center',
-                          'gap-1',
-                          'text-sm',
-                          'text-neutral-600',
-                          'dark:text-neutral-400'
-                        )}
-                      >
-                        <FiUsers strokeWidth={1} />
-                        <div>
-                          {locale === 'es' ? 'Con' : 'With'} {t[talk.with] || talk.with}
-                        </div>
-                      </div>
-                    )}
                   </TimelineItem>
                 ))}
               </Timeline>
             </div>
           </section>
         ))}
-      </section>
+      </div>
 
       <SocialLinks />
     </>

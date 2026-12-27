@@ -1,3 +1,8 @@
+export type TalkPhoto = {
+  src: string;
+  alt: string;
+};
+
 export type Talk = {
   name: string;
   url?: string;
@@ -9,6 +14,10 @@ export type Talk = {
   slides_url?: string;
   with?: string;
   language?: string;
+  // 16:9 image, usually the first slide (public/talks/covers/)
+  cover?: string;
+  // Pictures of the event (public/talks/photos/<talk>/); the gallery is hidden when empty
+  photos?: TalkPhoto[];
 };
 
 const talks: Talk[] = [
@@ -20,6 +29,7 @@ const talks: Talk[] = [
     event: 'AWS Student Community Day Córdoba 2026',
     event_url: 'https://awstudentcommunitydaycba.com/',
     slides_url: '/talks/programa_sol3_aws_student_community_day.pdf',
+    cover: '/talks/covers/programa_sol3_aws_student_community_day.webp',
     language: 'Español'
   },
   {
@@ -30,6 +40,7 @@ const talks: Talk[] = [
     event: 'FLISOL 2026, Córdoba, Argentina',
     event_url: 'https://librebase.org.ar/flisol-cordoba-2026/',
     slides_url: '/talks/programa_sol3.pdf',
+    cover: '/talks/covers/programa_sol3.webp',
     with: 'Araceli Acosta',
     video_url: 'https://www.youtube.com/watch?v=Mlv6Eh4_Ba0',
     language: 'Español'
@@ -42,6 +53,7 @@ const talks: Talk[] = [
     event: 'FLISOL 2025, Córdoba, Argentina',
     event_url: 'https://librebase.org.ar/flisol-cordoba-2025/',
     slides_url: '/talks/todavia_sirve.pdf',
+    cover: '/talks/covers/todavia_sirve.webp',
     with: 'Sofía Perón Santana',
     language: 'Español'
   }

@@ -17,11 +17,24 @@ const talksTranslations = {
     'En esta charla te contamos cómo utilizamos una netbook del programa Conectar Igualdad y YunoHost para implementar nuestro propio servidor casero con el objetivo de dejar de usar (o usar menos) servicios de terceros.':
       'In this talk we explain how we used a Conectar Igualdad old netbook, from the argentinian One Laptop per Child program, and YunoHost to set up our own home server, with the goal of reducing our reliance on third-party services.',
     // Language label
-    'Español': 'Spanish'
+    'Español': 'Spanish',
+    // Interface labels
+    'slides': 'Slides',
+    'video': 'Video',
+    'with': 'With',
+    'language': 'Language',
+    'cover': 'Cover',
+    'photos': 'Event photos'
   },
   es: {
     title: 'Charlas',
-    description: 'Estas son algunas de las charlas y presentaciones que he dado.'
+    description: 'Estas son algunas de las charlas y presentaciones que he dado.',
+    slides: 'Diapositivas',
+    video: 'Video',
+    with: 'Con',
+    language: 'Idioma',
+    cover: 'Portada',
+    photos: 'Fotos del evento'
   }
 };
 
